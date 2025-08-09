@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empresa Cuatro Pollos</title>
+    <!-- Include Tailwind CSS for modern and responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .header-link:hover {
+            color: #f97316; /* orange-500 */
+        }
+        .active-link {
+            color: #f97316;
+            font-weight: 600;
+        }
+        .modal {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 4px solid #f97316;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .admin-edit-button, .admin-delete-button, .winner-button {
+            transition: transform 0.2s;
+        }
+        .admin-edit-button:hover, .admin-delete-button:hover, .winner-button:hover {
+            transform: scale(1.1);
+        }
+        .winner-place {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%) translateY(-50%);
+            background-color: #f97316; /* orange-500 */
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px; /* full rounded */
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto p-4 flex justify-between items-center flex-wrap">
+           <img src="logo-removebg-preview.png" alt="logo" class="h-12">
+            <h1 id="brand-name" class="text-3xl font-bold text-gray-800">Empresa Cuatro Pollos</h1>
+            <div id="nav-menu" class="hidden md:flex items-center space-x-6 mt-4 md:mt-0">
+                <!-- Header links will be rendered here by JavaScript -->
+            </div>
+            <div class="flex items-center space-x-4 mt-4 md:mt-0">
+                <button id="login-button" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-full shadow-lg transition-all duration-300 transform hover:scale-105">
+                    Iniciar Sesión
+                </button>
+                <button id="logout-button" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-full shadow-lg transition-all duration-300 transform hover:scale-105 hidden">
+                    Cerrar Sesión
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto p-6 lg:p-12">
+        <!-- Inicio Section -->
+        <section id="inicio-section" class="mb-12">
+            <h2 class="text-4xl font-extrabold text-center text-gray-800 mb-6">Bienvenido a Empresa Cuatro Pollos</h2>
+            <div id="inicio-content" class="bg-white p-8 rounded-xl shadow-lg text-lg text-gray-600 text-center">
+                <!-- Dynamic content for the "Inicio" section -->
+            </div>
+        </section>
+
+        <!-- Peleas Section -->
+        <section id="peleas-section" class="mb-12 hidden">
+            <h2 class="text-4xl font-extrabold text-center text-gray-800 mb-6">Peleas</h2>
+            <div id="videos-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Videos will be loaded here -->
+            </div>
+        </section>
+        
+        <!-- Eventos Section -->
+        <section id="eventos-section" class="mb-12 hidden">
+            <h2 class="text-4xl font-extrabold text-center text-gray-800 mb-6">Eventos</h2>
+            <div id="events-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Events will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Galería Section -->
+        <section id="galeria-section" class="mb-12 hidden">
+            <h2 class="text-4xl font-extrabold text-center text-gray-800 mb-6">Galería</h2>
+            <div id="photos-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                <!-- Photos will be loaded here -->
+            </div>
+        </section>
+
+        <!-- IX Derby de Pollos Section -->
+        <section id="ix-derby-section" class="mb-12 hidden">
+            <h2 class="text-4xl font-extrabold text-center text-gray-800 mb-6">IX Derby de Pollos</h2>
+            <div id="parties-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Participating parties will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Admin Dashboard -->
+        <section id="admin-dashboard" class="mb-12 hidden">
+            <h2 class="text-4xl font-extrabold text-center text-gray-800 mb-6">Dashboard de Administración</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Stats cards -->
+                <div class="bg-blue-100 p-6 rounded-xl shadow-md">
+                    <h3 class="text-2xl font-semibold text-blue-800 mb-2">Videos</h3>
+                    <p id="stats-videos" class="text-4xl font-bold text-blue-600">0</p>
+                </div>
+                <div class="bg-green-100 p-6 rounded-xl shadow-md">
+                    <h3 class="text-2xl font-semibold text-green-800 mb-2">Eventos</h3>
+                    <p id="stats-events" class="text-4xl font-bold text-green-600">0</p>
+                </div>
+                <div class="bg-yellow-100 p-6 rounded-xl shadow-md">
+                    <h3 class="text-2xl font-semibold text-yellow-800 mb-2">Fotos</h3>
+                    <p id="stats-photos" class="text-4xl font-bold text-yellow-600">0</p>
+                </div>
+                <div class="bg-purple-100 p-6 rounded-xl shadow-md">
+                    <h3 class="text-2xl font-semibold text-purple-800 mb-2">Partidos</h3>
+                    <p id="stats-parties" class="text-4xl font-bold text-purple-600">0</p>
+                </div>
+            </div>
+
+            <!-- Button to modify header and content -->
+            <button id="modify-header-btn" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-full shadow-lg mt-8 mb-4 transition-all duration-300">Modificar Header y Contenidos</button>
+
+            <!-- Admin Forms -->
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Video Form -->
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <h3 class="text-2xl font-semibold mb-4 text-gray-800">Subir Video</h3>
+                    <form id="form-video" class="space-y-4">
+                        <input type="text" id="video-title" placeholder="Título del video" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500" required>
+                        <select id="video-event" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            <option value="S/E">S/E</option>
+                        </select>
+                        <input type="text" id="video-uploader" value="Empresa Cuatro Pollos" placeholder="Subido por..." class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500" required>
+                        <textarea id="video-description" placeholder="Descripción" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500" required></textarea>
+                        <input type="file" id="video-file" accept="video/mp4,video/mov,video/avi" class="w-full text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" required>
+                        <button type="submit" id="submit-video-btn" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-full w-full transition-all duration-300">
+                            Subir Video
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Photo Form -->
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <h3 class="text-2xl font-semibold mb-4 text-gray-800">Subir Foto</h3>
+                    <form id="form-photo" class="space-y-4">
+                        <select id="photo-event" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            <option value="S/E">S/E</option>
+                        </select>
+                        <input type="text" id="photo-uploader" value="Empresa Cuatro Pollos" placeholder="Subido por..." class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500" required>
+                        <textarea id="photo-description" placeholder="Descripción" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500" required></textarea>
+                        <input type="file" id="photo-file" accept="image/*" class="w-full text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" required>
+                        <button type="submit" id="submit-photo-btn" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-full w-full transition-all duration-300">
+                            Subir Foto
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Event Form -->
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <h3 class="text-2xl font-semibold mb-4 text-gray-800">Crear Evento</h3>
+                    <form id="form-event" class="space-y-4">
+                        <input type="text" id="event-title" placeholder="Título del evento" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500" required>
+                        <input type="date" id="event-start-date" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500" required>
+                        <input type="date" id="event-end-date" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500" required>
+                        <input type="time" id="event-scale-time" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500" required>
+                        <input type="text" id="event-location" placeholder="Lugar" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500" required>
+                        <textarea id="event-description" placeholder="Descripción" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500" required></textarea>
+                        <input type="file" id="event-image" accept="image/*" class="w-full text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" required>
+                        <button type="submit" id="submit-event-btn" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-full w-full transition-all duration-300">
+                            Crear Evento
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Party Form -->
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <h3 class="text-2xl font-semibold mb-4 text-gray-800">Dar de alta Partido</h3>
+                    <form id="form-party" class="space-y-4">
+                        <input type="text" id="party-name" placeholder="Nombre del partido" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500" required>
+                        <input type="file" id="party-photo" accept="image/*" class="w-full text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" required>
+                        <button type="submit" id="submit-party-btn" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-full w-full transition-all duration-300">
+                            Dar de alta Partido
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white text-center p-4 mt-8">
+        <p>&copy; 2025 Empresa Cuatro Pollos. Todos los derechos reservados.</p>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal fixed inset-0 flex items-center justify-center p-4 hidden">
+        <div class="bg-white p-8 rounded-xl shadow-lg max-w-sm w-full mx-auto">
+            <h3 class="text-2xl font-bold mb-4 text-center text-gray-800">Iniciar Sesión</h3>
+            <form id="login-form" class="space-y-4">
+                <input type="text" id="login-user" placeholder="Usuario" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <input type="password" id="login-pass" placeholder="Contraseña" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-6 rounded-full w-full transition-all duration-300">Entrar</button>
+            </form>
+            <button id="close-login-modal" class="text-gray-500 hover:text-gray-700 mt-4 block mx-auto">Cerrar</button>
+            <div id="login-error-message" class="text-red-500 mt-2 text-center hidden">Credenciales incorrectas.</div>
+        </div>
+    </div>
+
+    <!-- Edit Header/Content Modal -->
+    <div id="modify-modal" class="modal fixed inset-0 flex items-center justify-center p-4 hidden">
+        <div class="bg-white p-8 rounded-xl shadow-lg max-w-2xl w-full mx-auto">
+            <h3 class="text-2xl font-bold mb-4 text-center text-gray-800">Modificar Header y Contenidos</h3>
+            <div class="space-y-4">
+                <div>
+                    <label for="header-links" class="block text-gray-700">Enlaces del Header (separados por coma)</label>
+                    <input type="text" id="header-links" class="w-full p-2 border border-gray-300 rounded-md">
+                </div>
+                <div>
+                    <label for="inicio-content-edit" class="block text-gray-700">Contenido de "Inicio"</label>
+                    <textarea id="inicio-content-edit" rows="5" class="w-full p-2 border border-gray-300 rounded-md"></textarea>
+                </div>
+                <button id="save-header-content" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-full w-full">Guardar Cambios</button>
+            </div>
+            <button id="close-modify-modal" class="text-gray-500 hover:text-gray-700 mt-4 block mx-auto">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal for Deletion -->
+    <div id="delete-modal" class="modal fixed inset-0 flex items-center justify-center p-4 hidden">
+        <div class="bg-white p-8 rounded-xl shadow-lg max-w-sm w-full mx-auto text-center">
+            <h3 class="text-2xl font-bold mb-4 text-gray-800">¿Estás seguro?</h3>
+            <p class="text-gray-600 mb-6">Esta acción no se puede deshacer.</p>
+            <div class="flex justify-center space-x-4">
+                <button id="confirm-delete-btn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-full transition-all duration-300">Eliminar</button>
+                <button id="cancel-delete-btn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-full transition-all duration-300">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Modal -->
+    <div id="message-modal" class="modal fixed inset-0 flex items-center justify-center p-4 hidden">
+        <div class="bg-white p-8 rounded-xl shadow-lg max-w-sm w-full mx-auto text-center">
+            <h3 id="message-title" class="text-2xl font-bold mb-4 text-gray-800"></h3>
+            <p id="message-text" class="text-gray-600 mb-6"></p>
+            <button id="close-message-modal" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-full transition-all duration-300">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Script for Application Logic -->
+    <script type="module">
+        // ====================================================================
+        // DATA PERSISTENCE WITH LOCALSTORAGE
+        // ====================================================================
+        // This application uses localStorage to save data,
+        // which persists across page reloads. This is a client-side solution
+        // and is not suitable for multi-user or large-scale applications.
+
+        // A placeholder video URL is used because storing large video files in localStorage
+        // is not practical. For images, we convert them to Base64 data URLs.
+        const PLACEHOLDER_VIDEO_URL = "https://www.w3schools.com/html/mov_bbb.mp4";
+        const PLACEHOLDER_IMAGE_URL = "https://placehold.co/600x400/1f2937/fff?text=No+Image";
+
+        function loadData(key, defaultValue) {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : defaultValue;
+        }
+
+        function saveData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substring(2);
+        }
+
+        // ====================================================================
+        // APPLICATION STATE AND INITIAL DATA
+        // ====================================================================
+        let state = {
+            isLoggedIn: false,
+            activeSection: 'inicio-section',
+            events: [],
+            videos: [],
+            photos: [],
+            parties: [],
+            headerLinks: ["Inicio", "Peleas", "Eventos", "Galería", "IX Derby de Pollos"],
+            inicioContent: "Este es el contenido de la sección de inicio. Puedes modificarlo desde el dashboard de administración."
+        };
+
+        // A mapping to handle cases where the header link text doesn't exactly match the section ID format
+        const linkToSectionIdMap = {
+            "IX Derby de Pollos": "ix-derby-section",
+            "Galería": "galeria-section"
+            // Other mappings can be added here if needed
+        };
+
+        let modalToDeleteRef = null;
+
+        // Load initial state from localStorage
+        function loadAppState() {
+            state.headerLinks = loadData('headerLinks', state.headerLinks);
+            state.inicioContent = loadData('inicioContent', state.inicioContent);
+            state.events = loadData('events', []);
+            state.videos = loadData('videos', []);
+            state.photos = loadData('photos', []);
+            // Ensure parties data has the new 'place' property
+            const loadedParties = loadData('parties', []);
+            state.parties = loadedParties.map(party => ({
+                ...party,
+                place: party.place || null
+            }));
+
+            state.isLoggedIn = loadData('isLoggedIn', false);
+        }
+
+        // ====================================================================
+        // UI - RENDERING AND INTERFACE LOGIC
+        // ====================================================================
+        function renderHeader() {
+            const navMenu = document.getElementById('nav-menu');
+            navMenu.innerHTML = '';
+            state.headerLinks.forEach(link => {
+                const a = document.createElement('a');
+                a.href = "#";
+                a.textContent = link;
+                // Use a consistent ID generation for links
+                const sectionId = linkToSectionIdMap[link] || `${link.toLowerCase().replace(/\s/g, '-')}-section`;
+                a.id = `${sectionId}-link`;
+                a.className = 'header-link text-gray-600 hover:text-orange-500 transition-colors duration-300';
+                navMenu.appendChild(a);
+            });
+            // Re-assign event listeners
+            setupNavigationListeners();
+            // Highlight active link
+            document.querySelectorAll('.header-link').forEach(link => {
+                link.classList.remove('active-link');
+            });
+            const activeLink = document.getElementById(`${state.activeSection}-link`);
+            if(activeLink) activeLink.classList.add('active-link');
+        }
+
+        function renderSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('main section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            // Show the active section
+            const activeSection = document.getElementById(sectionId);
+            if (activeSection) {
+                activeSection.classList.remove('hidden');
+            }
+
+            // Update section contents
+            if (sectionId === 'inicio-section') {
+                document.getElementById('inicio-content').textContent = state.inicioContent;
+            } else if (sectionId === 'peleas-section') {
+                const container = document.getElementById('videos-container');
+                container.innerHTML = state.videos.map(item => `
+                    <div class="bg-white p-4 rounded-xl shadow-md relative">
+                        <!-- Edit/Delete buttons only for admins -->
+                        ${state.isLoggedIn ? `<div class="absolute top-2 right-2 flex space-x-2">
+                            <button onclick="showEditModal('${item.id}', 'videos')" class="text-blue-500 hover:text-blue-700 admin-edit-button"><i class="fas fa-edit"></i></button>
+                            <button onclick="confirmDelete('${item.id}', 'videos')" class="text-red-500 hover:text-red-700 admin-delete-button"><i class="fas fa-trash"></i></button>
+                        </div>` : ''}
+                        <video controls class="w-full h-auto rounded-lg mb-4">
+                            <source src="${item.url}" type="${item.fileType}">
+                            Tu navegador no soporta el tag de video.
+                        </video>
+                        <h4 class="text-xl font-bold mb-1">${item.title}</h4>
+                        <p class="text-gray-600 text-sm mb-2">Evento: ${item.event}</p>
+                        <p class="text-gray-600 text-sm mb-2">Fecha: ${item.date}</p>
+                        <p class="text-gray-600">${item.description}</p>
+                        <p class="text-gray-500 text-sm mt-2">Subido por: ${item.uploader}</p>
+                    </div>
+                `).join('');
+            } else if (sectionId === 'galeria-section') {
+                const container = document.getElementById('photos-container');
+                container.innerHTML = state.photos.map(item => `
+                    <div class="relative group">
+                        <!-- Edit/Delete buttons only for admins -->
+                        ${state.isLoggedIn ? `<div class="absolute top-2 right-2 flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <button onclick="showEditModal('${item.id}', 'photos')" class="bg-white p-1 rounded-full text-blue-500 hover:text-blue-700 admin-edit-button"><i class="fas fa-edit"></i></button>
+                            <button onclick="confirmDelete('${item.id}', 'photos')" class="bg-white p-1 rounded-full text-red-500 hover:text-red-700 admin-delete-button"><i class="fas fa-trash"></i></button>
+                        </div>` : ''}
+                        <img src="${item.url}" alt="${item.description}" class="w-full h-48 object-cover rounded-xl shadow-md transition-transform duration-300 transform group-hover:scale-105">
+                        <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white p-2 rounded-b-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <p class="text-sm">${item.description}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } else if (sectionId === 'eventos-section') {
+                const container = document.getElementById('events-container');
+                container.innerHTML = state.events.map(item => `
+                    <div class="bg-white p-6 rounded-xl shadow-md relative">
+                        <!-- Edit/Delete buttons only for admins -->
+                        ${state.isLoggedIn ? `<div class="absolute top-2 right-2 flex space-x-2">
+                            <button onclick="showEditModal('${item.id}', 'events')" class="text-blue-500 hover:text-blue-700 admin-edit-button"><i class="fas fa-edit"></i></button>
+                            <button onclick="confirmDelete('${item.id}', 'events')" class="text-red-500 hover:text-red-700 admin-delete-button"><i class="fas fa-trash"></i></button>
+                        </div>` : ''}
+                        <img src="${item.url}" alt="${item.title}" class="w-full h-48 object-cover rounded-xl mb-4">
+                        <h4 class="text-2xl font-bold mb-1">${item.title}</h4>
+                        <p class="text-gray-600 text-sm mb-2">Fecha: ${item.startDate} - ${item.endDate}</p>
+                        <p class="text-gray-600 text-sm mb-2">Hora de báscula: ${item.scaleTime}</p>
+                        <p class="text-gray-600 text-sm mb-2">Lugar: ${item.location}</p>
+                        <p class="text-gray-600">${item.description}</p>
+                    </div>
+                `).join('');
+            } else if (sectionId === 'ix-derby-section') {
+                const container = document.getElementById('parties-container');
+                
+                // Sort parties: winners first, then the rest.
+                const winners = state.parties.filter(p => p.place !== null).sort((a, b) => parseInt(a.place) - parseInt(b.place));
+                const nonWinners = state.parties.filter(p => p.place === null);
+                const sortedParties = [...winners, ...nonWinners];
+
+                container.innerHTML = sortedParties.map(item => `
+                    <div class="bg-white p-6 rounded-xl shadow-md relative text-center">
+                        <!-- Winner badge for all users -->
+                        ${item.place ? `<span class="winner-place">${item.place}º Lugar</span>` : ''}
+                        
+                        <!-- Admin controls -->
+                        ${state.isLoggedIn ? `<div class="absolute top-2 right-2 flex space-x-2">
+                            <button onclick="showEditModal('${item.id}', 'parties')" class="text-blue-500 hover:text-blue-700 admin-edit-button"><i class="fas fa-edit"></i></button>
+                            <button onclick="confirmDelete('${item.id}', 'parties')" class="text-red-500 hover:text-red-700 admin-delete-button"><i class="fas fa-trash"></i></button>
+                        </div>
+                        <div class="absolute bottom-2 left-2 right-2 flex justify-center space-x-2">
+                            <button onclick="setWinner('${item.id}', '1')" class="bg-yellow-400 text-white font-bold py-1 px-3 rounded-full text-sm winner-button transition-all">1º</button>
+                            <button onclick="setWinner('${item.id}', '2')" class="bg-gray-400 text-white font-bold py-1 px-3 rounded-full text-sm winner-button transition-all">2º</button>
+                            <button onclick="setWinner('${item.id}', '3')" class="bg-amber-700 text-white font-bold py-1 px-3 rounded-full text-sm winner-button transition-all">3º</button>
+                            ${item.place ? `<button onclick="clearWinner('${item.id}')" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-1 px-3 rounded-full text-sm winner-button transition-all"><i class="fas fa-times"></i></button>` : ''}
+                        </div>` : ''}
+                        
+                        <img src="${item.url}" alt="${item.name}" class="w-32 h-32 object-cover rounded-full mx-auto mb-4 border-4 border-orange-500">
+                        <h4 class="text-2xl font-bold text-gray-800">${item.name}</h4>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Function to show edit modal (implemented as a message for simplicity)
+        window.showEditModal = function(itemId, collection) {
+            const item = state[collection].find(i => i.id === itemId);
+            if (item) {
+                showMessage("Editar", `Editar ${collection.slice(0, -1)} con ID: ${itemId}\n\nDatos actuales: ${JSON.stringify(item, null, 2)}`);
+            }
+        };
+
+        // Function to confirm deletion
+        window.confirmDelete = function(itemId, collection) {
+            modalToDeleteRef = { itemId, collection };
+            document.getElementById('delete-modal').classList.remove('hidden');
+        };
+
+        // Function to set a party as a winner
+        window.setWinner = function(partyId, place) {
+            // First, clear any existing winner for this place
+            const existingWinner = state.parties.find(p => p.place === place);
+            if (existingWinner) {
+                existingWinner.place = null;
+            }
+
+            // Then, set the new winner
+            const party = state.parties.find(p => p.id === partyId);
+            if (party) {
+                party.place = place;
+                saveData('parties', state.parties);
+                showMessage("Éxito", `¡${party.name} ha sido marcado como ${place}º lugar!`);
+                render();
+            }
+        };
+        
+        // Function to clear a party's winner status
+        window.clearWinner = function(partyId) {
+            const party = state.parties.find(p => p.id === partyId);
+            if (party) {
+                party.place = null;
+                saveData('parties', state.parties);
+                showMessage("Éxito", `${party.name} ya no tiene asignado un lugar.`);
+                render();
+            }
+        };
+
+
+        function updateStats() {
+            document.getElementById('stats-videos').textContent = state.videos.length;
+            document.getElementById('stats-events').textContent = state.events.length;
+            document.getElementById('stats-photos').textContent = state.photos.length;
+            document.getElementById('stats-parties').textContent = state.parties.length;
+        }
+        
+        function populateEventSelects() {
+            const eventSelects = document.querySelectorAll('#video-event, #photo-event');
+            eventSelects.forEach(select => {
+                const selectedValue = select.value;
+                select.innerHTML = '<option value="S/E">S/E</option>';
+                state.events.forEach(event => {
+                    const option = document.createElement('option');
+                    option.value = event.title;
+                    option.textContent = event.title;
+                    select.appendChild(option);
+                });
+                select.value = selectedValue;
+            });
+        }
+        
+        function showMessage(title, text) {
+            const modal = document.getElementById('message-modal');
+            document.getElementById('message-title').textContent = title;
+            document.getElementById('message-text').textContent = text;
+            modal.classList.remove('hidden');
+        }
+
+        // ====================================================================
+        // EVENT LISTENERS AND APPLICATION LOGIC
+        // ====================================================================
+        function setupListeners() {
+            // Login/Logout
+            document.getElementById('login-button').addEventListener('click', () => {
+                document.getElementById('login-modal').classList.remove('hidden');
+            });
+            document.getElementById('close-login-modal').addEventListener('click', () => {
+                document.getElementById('login-modal').classList.add('hidden');
+                document.getElementById('login-error-message').classList.add('hidden');
+            });
+            document.getElementById('logout-button').addEventListener('click', () => {
+                state.isLoggedIn = false;
+                saveData('isLoggedIn', false);
+                toggleView();
+            });
+
+            document.getElementById('login-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const user = document.getElementById('login-user').value;
+                const pass = document.getElementById('login-pass').value;
+
+                if (user === 'Ale' && pass === '12321331') {
+                    state.isLoggedIn = true;
+                    saveData('isLoggedIn', true);
+                    document.getElementById('login-modal').classList.add('hidden');
+                    toggleView();
+                } else {
+                    document.getElementById('login-error-message').classList.remove('hidden');
+                }
+            });
+            
+            // Close message modal
+            document.getElementById('close-message-modal').addEventListener('click', () => {
+                document.getElementById('message-modal').classList.add('hidden');
+            });
+
+            // Admin Forms
+            document.getElementById('form-video').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const fileInput = document.getElementById('video-file');
+                const file = fileInput.files[0];
+                if (!file) {
+                    showMessage("Error", "Por favor, selecciona un archivo de video.");
+                    return;
+                }
+                
+                const title = document.getElementById('video-title').value;
+                const event = document.getElementById('video-event').value;
+                const uploader = document.getElementById('video-uploader').value;
+                const description = document.getElementById('video-description').value;
+                const date = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' }).replace(' de', '');
+
+                const data = {
+                    id: generateId(),
+                    title,
+                    event,
+                    date,
+                    description,
+                    uploader,
+                    url: PLACEHOLDER_VIDEO_URL, // Placeholder URL for video
+                    fileType: file.type
+                };
+                
+                state.videos.push(data);
+                saveData('videos', state.videos);
+                showMessage("Éxito", "El video se ha subido correctamente.");
+                e.target.reset();
+                render();
+            });
+
+            document.getElementById('form-photo').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const fileInput = document.getElementById('photo-file');
+                const file = fileInput.files[0];
+                if (!file) {
+                    showMessage("Error", "Por favor, selecciona un archivo de foto.");
+                    return;
+                }
+                
+                const event = document.getElementById('photo-event').value;
+                const uploader = document.getElementById('photo-uploader').value;
+                const description = document.getElementById('photo-description').value;
+                const date = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' }).replace(' de', '');
+
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const data = {
+                        id: generateId(),
+                        event,
+                        uploader,
+                        description,
+                        date,
+                        url: event.target.result,
+                        fileType: file.type
+                    };
+                    state.photos.push(data);
+                    saveData('photos', state.photos);
+                    showMessage("Éxito", "La foto se ha subido correctamente.");
+                    render();
+                };
+                reader.readAsDataURL(file);
+                e.target.reset();
+            });
+
+            document.getElementById('form-event').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const fileInput = document.getElementById('event-image');
+                const file = fileInput.files[0];
+                if (!file) {
+                    showMessage("Error", "Por favor, selecciona una imagen para el evento.");
+                    return;
+                }
+                
+                const title = document.getElementById('event-title').value;
+                const startDate = document.getElementById('event-start-date').value;
+                const endDate = document.getElementById('event-end-date').value;
+                const scaleTime = document.getElementById('event-scale-time').value;
+                const location = document.getElementById('event-location').value;
+                const description = document.getElementById('event-description').value;
+
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const data = {
+                        id: generateId(),
+                        title,
+                        startDate: formatDate(startDate),
+                        endDate: formatDate(endDate),
+                        scaleTime,
+                        location,
+                        description,
+                        url: event.target.result
+                    };
+                    state.events.push(data);
+                    saveData('events', state.events);
+                    showMessage("Éxito", "El evento se ha creado correctamente.");
+                    render();
+                };
+                reader.readAsDataURL(file);
+                e.target.reset();
+            });
+
+            document.getElementById('form-party').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const fileInput = document.getElementById('party-photo');
+                const file = fileInput.files[0];
+                if (!file) {
+                    showMessage("Error", "Por favor, selecciona una foto para el partido.");
+                    return;
+                }
+                
+                const name = document.getElementById('party-name').value;
+                
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const data = {
+                        id: generateId(),
+                        name,
+                        url: event.target.result,
+                        place: null // Initialize with null place
+                    };
+                    state.parties.push(data);
+                    saveData('parties', state.parties);
+                    showMessage("Éxito", "El partido se ha dado de alta correctamente.");
+                    render();
+                };
+                reader.readAsDataURL(file);
+                e.target.reset();
+            });
+
+            // Modify header and content
+            document.getElementById('modify-header-btn').addEventListener('click', () => {
+                document.getElementById('header-links').value = state.headerLinks.join(', ');
+                document.getElementById('inicio-content-edit').value = state.inicioContent;
+                document.getElementById('modify-modal').classList.remove('hidden');
+            });
+            document.getElementById('close-modify-modal').addEventListener('click', () => {
+                document.getElementById('modify-modal').classList.add('hidden');
+            });
+            document.getElementById('save-header-content').addEventListener('click', () => {
+                const newLinks = document.getElementById('header-links').value.split(',').map(s => s.trim()).filter(s => s);
+                const newInicioContent = document.getElementById('inicio-content-edit').value;
+                state.headerLinks = newLinks;
+                state.inicioContent = newInicioContent;
+                saveData('headerLinks', state.headerLinks);
+                saveData('inicioContent', state.inicioContent);
+                document.getElementById('modify-modal').classList.add('hidden');
+                showMessage("Éxito", "El header y el contenido de inicio se han actualizado.");
+                render();
+            });
+
+            // Deletion confirmation modal
+            document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+                if (modalToDeleteRef) {
+                    deleteItem(modalToDeleteRef.itemId, modalToDeleteRef.collection);
+                    document.getElementById('delete-modal').classList.add('hidden');
+                    modalToDeleteRef = null;
+                }
+            });
+            document.getElementById('cancel-delete-btn').addEventListener('click', () => {
+                document.getElementById('delete-modal').classList.add('hidden');
+                modalToDeleteRef = null;
+            });
+        }
+        
+        function deleteItem(id, collection) {
+            state[collection] = state[collection].filter(item => item.id !== id);
+            saveData(collection, state[collection]);
+            showMessage("Éxito", "El elemento se ha eliminado correctamente.");
+            render();
+        }
+
+        function setupNavigationListeners() {
+            const navLinks = document.querySelectorAll('#nav-menu a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const linkText = e.target.textContent;
+                    // Use the mapping object for specific cases, otherwise use the standard logic
+                    const sectionId = linkToSectionIdMap[linkText] || `${linkText.toLowerCase().replace(/\s/g, '-')}-section`;
+                    
+                    if (document.getElementById(sectionId)) {
+                        state.activeSection = sectionId;
+                        render();
+                    }
+                });
+            });
+        }
+
+        function toggleView() {
+            if (state.isLoggedIn) {
+                document.getElementById('login-button').classList.add('hidden');
+                document.getElementById('logout-button').classList.remove('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                document.getElementById('nav-menu').classList.add('hidden');
+                document.getElementById('inicio-section').classList.add('hidden');
+                document.getElementById('brand-name').textContent = 'Dashboard de Administración';
+            } else {
+                document.getElementById('login-button').classList.remove('hidden');
+                document.getElementById('logout-button').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.add('hidden');
+                document.getElementById('nav-menu').classList.remove('hidden');
+                document.getElementById('brand-name').textContent = 'Empresa Cuatro Pollos';
+                state.activeSection = 'inicio-section';
+                render();
+            }
+        }
+
+        // Formats a date from YYYY-MM-DD to DD/Month/AAAA
+        function formatDate(dateString) {
+            const [year, month, day] = dateString.split('-');
+            const date = new Date(year, month - 1, day);
+            const options = { day: '2-digit', month: 'long', year: 'numeric' };
+            return date.toLocaleDateString('es-ES', options).replace(/ de/g, '');
+        }
+        
+        function render() {
+            renderHeader();
+            renderSection(state.activeSection);
+            updateStats();
+            populateEventSelects();
+        }
+
+        // ====================================================================
+        // INITIALIZATION
+        // ====================================================================
+        window.onload = function() {
+            loadAppState();
+            setupListeners();
+            toggleView(); // Check login state on load
+            render();
+        };
+
+    </script>
+</body>
+</html>
